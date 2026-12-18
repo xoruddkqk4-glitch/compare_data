@@ -23,7 +23,7 @@
           <div class="option-group">
             <div class="checkbox-row">
               <label class="checkbox-label" for="allowRowMove">
-                <input type="checkbox" id="allowRowMove" />
+                <input type="checkbox" id="allowRowMove" aria-describedby="optionHelp" />
                 <span class="checkbox-text">비교 데이터 행 이동 허용 (유동적 비교)</span>
               </label>
               <label
@@ -31,11 +31,17 @@
                 id="groupByStatusLabel"
                 for="groupByStatus"
               >
-                <input type="checkbox" id="groupByStatus" checked disabled />
+                <input
+                  type="checkbox"
+                  id="groupByStatus"
+                  aria-describedby="optionHelp"
+                  checked
+                  disabled
+                />
                 <span class="checkbox-text">결과별 정렬 (양쪽 동일 → 기준에만 있음 → 비교에만 있음)</span>
               </label>
               <label class="checkbox-label" for="ignoreWhitespace">
-                <input type="checkbox" id="ignoreWhitespace" checked />
+                <input type="checkbox" id="ignoreWhitespace" aria-describedby="optionHelp" checked />
                 <span class="checkbox-text">공백·보이지 않는 문자 차이 무시</span>
               </label>
             </div>
@@ -63,7 +69,7 @@
             <textarea
               id="baseInput"
               class="data-textarea"
-              rows="10"
+              rows="9"
               spellcheck="false"
               placeholder="왼쪽에 기준 텍스트 데이터를 한 줄씩 붙여넣으세요..."
             ></textarea>
@@ -80,7 +86,7 @@
             <textarea
               id="compareInput"
               class="data-textarea"
-              rows="10"
+              rows="9"
               spellcheck="false"
               placeholder="오른쪽에 비교 텍스트 데이터를 한 줄씩 붙여넣으세요..."
             ></textarea>
@@ -88,6 +94,13 @@
         </section>
 
         <section class="result-section" aria-label="비교 결과">
+          <span class="sr-only" id="statusAnnouncer" aria-live="polite"></span>
+
+          <div class="undo-banner is-hidden" id="undoBanner" role="status" aria-live="polite">
+            <span class="undo-text" id="undoText"></span>
+            <button type="button" class="btn btn-secondary btn-sm" id="undoBtn">되돌리기</button>
+          </div>
+
           <div class="result-toolbar">
             <div class="summary-bar" aria-live="polite">
               <span class="stat-pill">
@@ -138,25 +151,69 @@
                 title="불일치하는 기준 데이터 값 복사"
                 disabled
               >
-                Copy
+                <svg
+                  id="copyIconDefault"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <svg
+                  id="copyIconCheck"
+                  class="is-hidden"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <span id="copyBtnText">Copy</span>
               </button>
             </div>
           </div>
 
           <div class="empty-state" id="emptyState">
-            양쪽 입력창에 텍스트를 붙여넣으면 비교 결과가 여기에 표시됩니다.
+            <p class="empty-message" id="emptyMessage">
+              양쪽 입력창에 텍스트를 붙여넣으면 비교 결과가 여기에 표시됩니다.
+            </p>
+            <div class="empty-legend" id="emptyLegend">
+              <span class="legend-chip legend-match">파스텔 초록 · 일치</span>
+              <span class="legend-chip legend-mismatch">파스텔 빨강 · 불일치 / 비어있음</span>
+            </div>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              id="emptyActionBtn"
+              data-action="sample"
+            >
+              샘플 데이터 불러오기
+            </button>
           </div>
 
           <div class="table-wrapper is-hidden" id="tableWrapper">
             <table class="result-table">
               <thead>
                 <tr>
-                  <th class="col-row-num">결과 행</th>
-                  <th class="col-src-num">기준 행</th>
-                  <th class="col-text">기준 텍스트 데이터</th>
-                  <th class="col-src-num">비교 행</th>
-                  <th class="col-text">비교 텍스트 데이터</th>
-                  <th class="col-status">상태</th>
+                  <th scope="col" class="col-row-num">결과 행</th>
+                  <th scope="col" class="col-src-num">기준 행</th>
+                  <th scope="col" class="col-text">기준 텍스트 데이터</th>
+                  <th scope="col" class="col-src-num">비교 행</th>
+                  <th scope="col" class="col-text">비교 텍스트 데이터</th>
+                  <th scope="col" class="col-status">상태</th>
                 </tr>
               </thead>
               <tbody id="resultBody"></tbody>

@@ -25,19 +25,66 @@
   var movedCountEl = document.getElementById('movedCount');
 
   var emptyStateEl = document.getElementById('emptyState');
+  var emptyMessageEl = document.getElementById('emptyMessage');
+  var emptyLegendEl = document.getElementById('emptyLegend');
+  var emptyActionBtn = document.getElementById('emptyActionBtn');
   var tableWrapperEl = document.getElementById('tableWrapper');
   var resultBodyEl = document.getElementById('resultBody');
+
+  var undoBannerEl = document.getElementById('undoBanner');
+  var undoTextEl = document.getElementById('undoText');
+  var undoBtn = document.getElementById('undoBtn');
+  var statusAnnouncerEl = document.getElementById('statusAnnouncer');
 
   var clearBaseBtn = document.getElementById('clearBaseBtn');
   var clearCompareBtn = document.getElementById('clearCompareBtn');
   var clearAllBtn = document.getElementById('clearAllBtn');
   var sampleBtn = document.getElementById('sampleBtn');
   var copyResultBtn = document.getElementById('copyResultBtn');
+  var copyBtnTextEl = document.getElementById('copyBtnText');
+  var copyIconDefaultEl = document.getElementById('copyIconDefault');
+  var copyIconCheckEl = document.getElementById('copyIconCheck');
   var filterButtons = document.querySelectorAll('.filter-btn');
 
   var currentFilter = 'all';
   var lastCopyText = '';
+  var lastCopyCount = 0;
   var copyResetTimer = null;
+  var renderDebounceTimer = null;
+  var undoSnapshot = null;
+  var undoTimer = null;
+
+  function announce(message) {
+    statusAnnouncerEl.textContent = '';
+    if (message) {
+      statusAnnouncerEl.textContent = message;
+    }
+  }
+
+  function hideUndoBanner() {
+    if (undoTimer !== null) {
+      clearTimeout(undoTimer);
+      undoTimer = null;
+    }
+    undoSnapshot = null;
+    undoBannerEl.classList.add('is-hidden');
+  }
+
+  function saveUndoSnapshot(label) {
+    if (baseInput.value === '' && compareInput.value === '') {
+      return;
+    }
+    if (undoTimer !== null) {
+      clearTimeout(undoTimer);
+    }
+    undoSnapshot = {
+      base: baseInput.value,
+      compare: compareInput.value,
+    };
+    undoTextEl.textContent = label;
+    undoBannerEl.classList.remove('is-hidden');
+    undoTimer = setTimeout(hideUndoBanner, 6000);
+  }
 
   function createTextCell(hasRow, textValue) {
     var td = document.createElement('td');
@@ -106,7 +153,19 @@
     return tr;
   }
 
+  function loadSampleData() {
+    hideUndoBanner();
+    baseInput.value = '사과\n바나나\n포도\n오렌지\n딸기';
+    compareInput.value = '사과\n딸기\n복숭아\n포도';
+    render();
+  }
+
   function render() {
+    if (renderDebounceTimer !== null) {
+      clearTimeout(renderDebounceTimer);
+      renderDebounceTimer = null;
+    }
+
     var allowRowMove = allowRowMoveCheckbox.checked;
     var groupByStatus = groupByStatusCheckbox.checked;
     var ignoreWhitespace = ignoreWhitespaceCheckbox.checked;
@@ -163,22 +222,30 @@
     });
 
     lastCopyText = engine.formatMismatchedBaseText(result.rows);
+    lastCopyCount = lastCopyText === '' ? 0 : lastCopyText.split('\n').length;
     copyResultBtn.disabled = lastCopyText === '';
 
     resultBodyEl.textContent = '';
 
     if (result.rows.length === 0) {
-      emptyStateEl.textContent = '양쪽 입력창에 텍스트를 붙여넣으면 비교 결과가 여기에 표시됩니다.';
+      emptyMessageEl.textContent =
+        '양쪽 입력창에 텍스트를 붙여넣으면 비교 결과가 여기에 표시됩니다.';
+      emptyLegendEl.classList.remove('is-hidden');
+      emptyActionBtn.textContent = '샘플 데이터 불러오기';
+      emptyActionBtn.setAttribute('data-action', 'sample');
       emptyStateEl.classList.remove('is-hidden');
       tableWrapperEl.classList.add('is-hidden');
       return;
     }
 
     if (filteredRows.length === 0) {
-      emptyStateEl.textContent =
+      emptyMessageEl.textContent =
         currentFilter === 'matched'
           ? '일치하는 행이 없습니다.'
           : '불일치하거나 비어 있는 행이 없습니다.';
+      emptyLegendEl.classList.add('is-hidden');
+      emptyActionBtn.textContent = '전체 결과 보기';
+      emptyActionBtn.setAttribute('data-action', 'reset-filter');
       emptyStateEl.classList.remove('is-hidden');
       tableWrapperEl.classList.add('is-hidden');
       return;
@@ -194,6 +261,28 @@
     tableWrapperEl.classList.remove('is-hidden');
   }
 
+  function isLargeInput() {
+    var totalLength = baseInput.value.length + compareInput.value.length;
+    if (totalLength > 8000) {
+      return true;
+    }
+    var baseLines = baseInput.value.split('\n').length;
+    var compareLines = compareInput.value.split('\n').length;
+    return baseLines + compareLines > 300;
+  }
+
+  function scheduleRender() {
+    hideUndoBanner();
+    if (!isLargeInput()) {
+      render();
+      return;
+    }
+    if (renderDebounceTimer !== null) {
+      clearTimeout(renderDebounceTimer);
+    }
+    renderDebounceTimer = setTimeout(render, 80);
+  }
+
   function setFilter(nextFilter) {
     currentFilter = nextFilter;
     filterButtons.forEach(function (btn) {
@@ -204,34 +293,57 @@
     render();
   }
 
-  baseInput.addEventListener('input', render);
-  compareInput.addEventListener('input', render);
+  baseInput.addEventListener('input', scheduleRender);
+  compareInput.addEventListener('input', scheduleRender);
   allowRowMoveCheckbox.addEventListener('change', render);
   groupByStatusCheckbox.addEventListener('change', render);
   ignoreWhitespaceCheckbox.addEventListener('change', render);
 
   clearBaseBtn.addEventListener('click', function () {
+    if (baseInput.value !== '') {
+      saveUndoSnapshot('기준 텍스트 데이터를 지웠습니다.');
+    }
     baseInput.value = '';
     baseInput.focus();
     render();
   });
 
   clearCompareBtn.addEventListener('click', function () {
+    if (compareInput.value !== '') {
+      saveUndoSnapshot('비교 텍스트 데이터를 지웠습니다.');
+    }
     compareInput.value = '';
     compareInput.focus();
     render();
   });
 
   clearAllBtn.addEventListener('click', function () {
+    saveUndoSnapshot('입력 데이터를 모두 초기화했습니다.');
     baseInput.value = '';
     compareInput.value = '';
     setFilter('all');
   });
 
-  sampleBtn.addEventListener('click', function () {
-    baseInput.value = '사과\n바나나\n포도\n오렌지\n딸기';
-    compareInput.value = '사과\n딸기\n복숭아\n포도';
+  undoBtn.addEventListener('click', function () {
+    if (!undoSnapshot) {
+      return;
+    }
+    baseInput.value = undoSnapshot.base;
+    compareInput.value = undoSnapshot.compare;
+    hideUndoBanner();
+    announce('초기화를 되돌렸습니다.');
     render();
+  });
+
+  sampleBtn.addEventListener('click', loadSampleData);
+
+  emptyActionBtn.addEventListener('click', function () {
+    var action = emptyActionBtn.getAttribute('data-action');
+    if (action === 'reset-filter') {
+      setFilter('all');
+      return;
+    }
+    loadSampleData();
   });
 
   filterButtons.forEach(function (btn) {
@@ -276,17 +388,37 @@
     return Promise.resolve(fallbackCopy(text));
   }
 
-  function showCopyFeedback() {
+  function resetCopyButtonState() {
+    copyBtnTextEl.textContent = 'Copy';
+    copyResultBtn.classList.remove('is-copied', 'is-error');
+    copyIconDefaultEl.classList.remove('is-hidden');
+    copyIconCheckEl.classList.add('is-hidden');
+    copyResetTimer = null;
+  }
+
+  function showCopyFeedback(ok) {
     if (copyResetTimer !== null) {
       clearTimeout(copyResetTimer);
     }
-    copyResultBtn.textContent = 'Copied!';
-    copyResultBtn.classList.add('is-copied');
-    copyResetTimer = setTimeout(function () {
-      copyResultBtn.textContent = 'Copy';
-      copyResultBtn.classList.remove('is-copied');
-      copyResetTimer = null;
-    }, 1500);
+
+    if (ok) {
+      copyBtnTextEl.textContent = 'Copied!';
+      copyResultBtn.classList.remove('is-error');
+      copyResultBtn.classList.add('is-copied');
+      copyIconDefaultEl.classList.add('is-hidden');
+      copyIconCheckEl.classList.remove('is-hidden');
+      announce('불일치 기준 데이터 ' + lastCopyCount + '건을 복사했습니다.');
+      copyResetTimer = setTimeout(resetCopyButtonState, 1500);
+      return;
+    }
+
+    copyBtnTextEl.textContent = '복사 실패';
+    copyResultBtn.classList.remove('is-copied');
+    copyResultBtn.classList.add('is-error');
+    copyIconDefaultEl.classList.remove('is-hidden');
+    copyIconCheckEl.classList.add('is-hidden');
+    announce('클립보드 복사에 실패했습니다. 브라우저 권한을 확인해 주세요.');
+    copyResetTimer = setTimeout(resetCopyButtonState, 2000);
   }
 
   copyResultBtn.addEventListener('click', function () {
@@ -294,9 +426,7 @@
       return;
     }
     copyTextToClipboard(lastCopyText).then(function (ok) {
-      if (ok) {
-        showCopyFeedback();
-      }
+      showCopyFeedback(ok);
     });
   });
 
