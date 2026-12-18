@@ -12,6 +12,7 @@
   var groupByStatusCheckbox = document.getElementById('groupByStatus');
   var groupByStatusLabel = document.getElementById('groupByStatusLabel');
   var ignoreWhitespaceCheckbox = document.getElementById('ignoreWhitespace');
+  var whitespaceHelpEl = document.getElementById('whitespaceHelp');
   var optionHelpEl = document.getElementById('optionHelp');
 
   var baseLineCountEl = document.getElementById('baseLineCount');
@@ -183,25 +184,22 @@
     baseLineCountEl.textContent = summary.baseLineCount + '행';
     compareLineCountEl.textContent = summary.compareLineCount + '행';
 
-    var whitespaceNote = ignoreWhitespace
-      ? ' (앞뒤 공백·탭/스페이스·유니코드 차이 무시)'
-      : ' (공백·특수문자 포함 엄격 비교)';
+    whitespaceHelpEl.textContent = ignoreWhitespace
+      ? '앞뒤 공백·탭/스페이스·유니코드 차이 무시'
+      : '공백·특수문자 포함 엄격 비교';
 
     if (!allowRowMove) {
       modeBadgeEl.textContent = '행 고정 비교';
       optionHelpEl.textContent =
-        '행 고정 비교: 행 이동 없이 동일 행끼리 비교하며, 다르거나 비교 데이터가 비어 있으면 빨간색으로 표시합니다.' +
-        whitespaceNote;
+        '행 고정 비교: 행 이동 없이 동일 행끼리 비교하며, 다르거나 비교 데이터가 비어 있으면 빨간색으로 표시합니다.';
     } else if (groupByStatus) {
       modeBadgeEl.textContent = '유동적 비교 · 결과별 정렬';
       optionHelpEl.textContent =
-        '유동적 비교(결과별 정렬): 다른 행의 동일 텍스트를 매칭한 뒤 [양쪽 동일 → 기준에만 있음 → 비교에만 있음] 순으로 정렬합니다.' +
-        whitespaceNote;
+        '유동적 비교(결과별 정렬): 다른 행의 동일 텍스트를 매칭한 뒤 양쪽 동일 → 기준에만 있음 → 비교에만 있음 순으로 정렬합니다.';
     } else {
       modeBadgeEl.textContent = '유동적 비교 · 기준 행 유지';
       optionHelpEl.textContent =
-        '유동적 비교(기준 행 유지): 기준 데이터 행 순서를 그대로 유지하며 일치하는 비교 행을 맞춰 표시하고, 비교에만 있는 행은 하단에 표시합니다.' +
-        whitespaceNote;
+        '유동적 비교(기준 행 유지): 기준 데이터 행 순서를 그대로 유지하며 일치하는 비교 행을 맞춰 표시하고, 비교에만 있는 행은 하단에 표시합니다.';
     }
     modeBadgeEl.classList.toggle('is-flexible', allowRowMove);
 
