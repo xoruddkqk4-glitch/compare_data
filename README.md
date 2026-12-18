@@ -56,3 +56,7 @@
   - 상단 옵션 바 배치 및 비교 모드 체크박스 3종 구현: 행 이동 허용(유동적 비교), 결과별 정렬 vs 기준 행 유지, 공백·보이지 않는 문자·한글 유니코드(NFC) 차이 무시
   - 결과 요약/필터(`전체`/`일치만`/`불일치만`) 및 불일치 기준 데이터 값만 줄 단위로 복사하는 `Copy` 버튼 구현
 - **검증 결과**: `node --check compare.js`, `node --check app.js` 통과 및 `node --test tests/compare.test.js` 9개 테스트 전부 통과 (pass 9, fail 0)
+
+## [2026-12-18 09:33] 업데이트 이력 (Commit ID: 391d30c)
+- **수정 내용**: `README.md` 상단 소개 및 실행 방법에 GitHub Pages 배포 주소(`https://xoruddkqk4-glitch.github.io/compare_data/`) 추가
+- **검증 결과**: 마크다운 문서 반영 확인 (소스 코드 변경 없음)
