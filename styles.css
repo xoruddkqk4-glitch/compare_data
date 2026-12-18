@@ -21,6 +21,14 @@
   --accent-text-strong: #1e40af;
   --focus-ring: rgba(37, 99, 235, 0.18);
 
+  /* Control bar pastel light-green palette */
+  --control-bg: #f0f9f4;
+  --control-bg-hover: #e3f3ea;
+  --control-border: #c6e6d4;
+  --control-branch: #86b99c;
+  --control-text-secondary: #2f5543;
+  --control-text-disabled: #3f6754;
+
   /* Pastel comparison row palette */
   --match-bg: #e6f4ea;
   --match-bg-hover: #d8eedf;
@@ -124,8 +132,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-color);
+  background-color: var(--control-bg);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-lg);
   padding: 14px 16px;
 }
@@ -154,7 +162,7 @@ body {
 
 .option-cluster-divided {
   padding-left: 20px;
-  border-left: 1px solid var(--border-color);
+  border-left: 1px solid var(--control-border);
 }
 
 .checkbox-label {
@@ -194,8 +202,8 @@ body {
   top: -4px;
   width: 12px;
   height: 14px;
-  border-left: 1px solid var(--border-strong);
-  border-bottom: 1px solid var(--border-strong);
+  border-left: 1px solid var(--control-branch);
+  border-bottom: 1px solid var(--control-branch);
   border-bottom-left-radius: 3px;
 }
 
@@ -207,7 +215,7 @@ body {
 .checkbox-sub .checkbox-text {
   font-size: 0.8125rem;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--control-text-secondary);
 }
 
 .checkbox-sub.is-disabled {
@@ -215,11 +223,11 @@ body {
 }
 
 .checkbox-sub.is-disabled .checkbox-text {
-  color: var(--text-disabled);
+  color: var(--control-text-disabled);
 }
 
 .checkbox-sub.is-disabled input[type='checkbox'] {
-  accent-color: var(--text-disabled);
+  accent-color: var(--control-text-disabled);
   cursor: not-allowed;
 }
 
@@ -227,19 +235,19 @@ body {
   margin: 0;
   padding-left: 26px;
   font-size: 0.8125rem;
-  color: var(--text-secondary);
+  color: var(--control-text-secondary);
   line-height: 1.4;
 }
 
 .control-bar-footer {
   padding-top: 10px;
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid var(--control-border);
 }
 
 .option-help {
   margin: 0;
   font-size: 0.8125rem;
-  color: var(--text-secondary);
+  color: var(--control-text-secondary);
 }
 
 .action-group {
@@ -249,6 +257,14 @@ body {
   gap: 8px;
 }
 
+.control-bar .btn-secondary {
+  border-color: var(--control-border);
+}
+
+.control-bar .btn-secondary:hover:not(:disabled) {
+  background-color: var(--control-bg-hover);
+}
+
 .mode-badge {
   display: inline-flex;
   align-items: center;
@@ -256,9 +272,9 @@ body {
   min-width: 176px;
   padding: 6px 12px;
   border-radius: 999px;
-  background-color: var(--bg-muted);
-  border: 1px solid var(--border-color);
-  color: var(--text-secondary);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--control-border);
+  color: var(--control-text-secondary);
   font-size: 0.8125rem;
   font-weight: 600;
   text-align: center;
@@ -760,7 +776,7 @@ body {
     padding-left: 0;
     padding-top: 12px;
     border-left: none;
-    border-top: 1px solid var(--border-color);
+    border-top: 1px solid var(--control-border);
     width: 100%;
   }
 
