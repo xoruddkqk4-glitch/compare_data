@@ -80,3 +80,7 @@
   - 상단 옵션 패널(`.control-bar`)에 파스텔톤 옅은 녹색 팔레트(`#f0f9f4` / `#c6e6d4`)를 적용하여 흰색 입력·결과 패널과 시각적으로 명확히 구분 (`styles.css`)
   - 내부 구분선, L자 트리 연결선, 보조 안내 문구, 모드 배지 및 버튼 테두리·호버 색상을 녹색 톤에 맞춰 통일
 - **검증 결과**: `node --test tests/compare.test.js` 9개 테스트 전부 통과 (pass 9, fail 0), `impeccable detect --json index.html styles.css app.js` 0건(`[]`) 통과
+
+## [2026-12-18 11:03] 업데이트 이력 (Commit ID: 6234012)
+- **수정 내용**: `index.html`의 브라우저 탭 제목(`<title>`)과 페이지 상단 제목(`<h1>`)을 `텍스트 데이터 비교`에서 `텍스트 비교`로 변경
+- **검증 결과**: `impeccable detect --json index.html styles.css app.js` 0건(`[]`) 통과
