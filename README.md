@@ -74,3 +74,9 @@
   - 상단 옵션 바(`.control-bar`)에서 대분류(`비교 데이터 행 이동 허용`, `공백·보이지 않는 문자 차이 무시`)를 1px 구분선으로 분리하고, 하위 소분류(`결과별 정렬`)를 들여쓰기·L자 트리 연결선·작은 체크박스로 계층 시각화 (`index.html`, `styles.css`)
   - `#modeBadge` 최소 폭(`176px`) 고정, 하단 전체 폭 안내 영역(`.control-bar-footer`) 및 `#whitespaceHelp` 분리를 통해 체크박스 전환 시 패널 크기 변동 제거 (`styles.css`, `app.js`)
 - **검증 결과**: `node --check compare.js` / `app.js` 통과, `node --test tests/compare.test.js` 9개 테스트 전부 통과 (pass 9, fail 0), `impeccable detect --json index.html styles.css app.js` 0건(`[]`) 통과
+
+## [2026-12-18 10:58] 업데이트 이력 (Commit ID: b847a2b)
+- **수정 내용**:
+  - 상단 옵션 패널(`.control-bar`)에 파스텔톤 옅은 녹색 팔레트(`#f0f9f4` / `#c6e6d4`)를 적용하여 흰색 입력·결과 패널과 시각적으로 명확히 구분 (`styles.css`)
+  - 내부 구분선, L자 트리 연결선, 보조 안내 문구, 모드 배지 및 버튼 테두리·호버 색상을 녹색 톤에 맞춰 통일
+- **검증 결과**: `node --test tests/compare.test.js` 9개 테스트 전부 통과 (pass 9, fail 0), `impeccable detect --json index.html styles.css app.js` 0건(`[]`) 통과
