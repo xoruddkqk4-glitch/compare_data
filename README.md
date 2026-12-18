@@ -2,6 +2,8 @@
 
 데이터를 저장하거나 서버로 전송하지 않고, 브라우저 메모리에서만 즉시 동작하는 정적 텍스트 데이터 비교 웹페이지입니다. 별도의 빌드 과정이나 로컬 서버 없이 [index.html](index.html)을 브라우저에서 바로 열어 사용할 수 있습니다.
 
+- **배포 주소 (GitHub Pages)**: https://xoruddkqk4-glitch.github.io/compare_data/
+
 ## 주요 기능
 
 - **좌/우 실시간 행 단위 비교**
@@ -33,7 +35,9 @@
 
 ## 실행 및 테스트 방법
 
-- **웹페이지 실행**: 프로젝트 루트의 `index.html` 파일을 브라우저에서 바로 엽니다.
+- **웹페이지 실행**:
+  - 배포 페이지 바로 열기: https://xoruddkqk4-glitch.github.io/compare_data/
+  - 로컬 실행: 프로젝트 루트의 `index.html` 파일을 브라우저에서 바로 엽니다.
 - **정적 구문 검사 및 단위 테스트**:
   ```powershell
   node --check compare.js
